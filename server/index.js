@@ -1,10 +1,12 @@
 import express from 'express';
 import cors from 'cors';
 import mysql from 'mysql2/promise';
+import fichaRoutes from "./src/routes/fichaRoutes.js";
 
 const app = express();
 
 app.use(cors());
+app.use("/api/fichas", fichaRoutes);
 app.use(express.json());
 const conexion = await mysql.createConnection({
     host: 'localhost',
