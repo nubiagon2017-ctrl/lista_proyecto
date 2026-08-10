@@ -10,3 +10,9 @@ export const obtenerTodasLasFichas = () => {
         }
     ];
 };
+export const crearFicha = (nombre) => {
+    return {
+        id: 3,
+        nombre: nombre
+    };
+};
