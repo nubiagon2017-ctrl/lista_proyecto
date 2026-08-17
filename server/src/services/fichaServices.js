@@ -1,18 +1,20 @@
-export const obtenerTodasLasFichas = () => {
-    return [
-        {
-            id: 1,
-            nombre: "Ficha 1"
-        },
-        {
-            id: 2,
-            nombre: "Ficha 2"
-        }
-    ];
+import pool from "../config/database.js";
+
+export const obtenerTodasLasFichas = async () => {
+    const [filas] = await pool.query(
+        "SELECT * FROM fichas"
+    );
+
+    return filas;
 };
-export const crearFicha = (nombre) => {
+export const crearFicha = async (nombre) => {
+    const [resultado] = await pool.query(
+        "INSERT INTO fichas (nombre) VALUES (?)",
+        [nombre]
+    );
+
     return {
-        id: 3,
+        id: resultado.insertId,
         nombre: nombre
     };
 };

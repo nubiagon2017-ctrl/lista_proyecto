@@ -1,7 +1,7 @@
 import { obtenerTodasLasFichas, crearFicha } from "../services/fichaServices.js";
-export const obtenerTodasLasFichasController = (req, res) => {
+export const obtenerTodasLasFichasController = async (req, res) => {
     try {
-        const fichas = obtenerTodasLasFichas();
+        const fichas = await obtenerTodasLasFichas();
         res.json(fichas);
     } catch (error) {
         console.error(error);
@@ -11,7 +11,7 @@ export const obtenerTodasLasFichasController = (req, res) => {
         });
     }
 };
-export const crearFichaController = (req, res) => {
+export const crearFichaController = async (req, res) => {
     try {
         const { nombre } = req.body;
 
@@ -21,7 +21,7 @@ export const crearFichaController = (req, res) => {
             });
         }
 
-        const nuevaFicha = crearFicha(nombre);
+       const nuevaFicha = await crearFicha(nombre);
 
         res.status(201).json(nuevaFicha);
 
