@@ -3,10 +3,11 @@ import {
     obtenerTodasLasFichasController,
     crearFichaController
 } from "../controllers/fichaControllers.js";
+import { verificarToken } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-router.get("/", obtenerTodasLasFichasController);
+router.get("/", verificarToken, obtenerTodasLasFichasController);
 
 router.post("/", crearFichaController);
 
