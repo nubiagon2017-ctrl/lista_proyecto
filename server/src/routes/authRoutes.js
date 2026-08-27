@@ -4,6 +4,8 @@ import { autenticarUsuario } from "../services/authService.js";
 const router = express.Router();
 
 router.post("/login", async (req, res) => {
+    console.log("SE RECIBIO POST /api/auth/login");
+
     try {
         const { email, password } = req.body;
 
@@ -21,7 +23,7 @@ router.post("/login", async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("ERROR LOGIN:", error);
 
         res.status(401).json({
             mensaje: error.message

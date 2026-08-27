@@ -1,14 +1,24 @@
+/**
+ * main.js - Punto de entrada del Frontend
+ * 
+ * Este archivo se encarga de:
+ * - Cargar las tareas desde el backend
+ * - Mostrar la lista de tareas en pantalla
+ * - Permitir agregar, completar y eliminar tareas
+ */
+
 import './style.css';
 import axios from 'axios';
 
+/**
+ * Carga todas las tareas desde el servidor y las muestra en la interfaz
+ */
 async function cargarTareas() {
   try {
     console.log('CARGANDO TAREAS...');
 
-    const respuesta = await axios.get(
-      'http://localhost:3000/api/tareas'
-    );
-
+    // Petición GET al backend para obtener las tareas
+    const respuesta = await axios.get('http://localhost:3000/api/tareas');
     const tareas = respuesta.data;
 
     console.log('TAREAS RECIBIDAS:', tareas);
@@ -20,6 +30,7 @@ async function cargarTareas() {
       return;
     }
 
+    // Renderiza toda la interfaz de tareas
     app.innerHTML = `
       <div class="min-h-screen bg-gray-100 p-8 flex flex-col items-center">
 
@@ -30,13 +41,11 @@ async function cargarTareas() {
         <div class="bg-white p-6 rounded-lg shadow-md w-full max-w-md">
 
           <div class="flex gap-2 mb-5">
-
             <input
               id="nuevaTarea"
               class="border p-2 rounded flex-1"
               placeholder="Nueva tarea"
             >
-
             <button
               id="btnAgregar"
               type="button"
@@ -44,24 +53,16 @@ async function cargarTareas() {
             >
               +
             </button>
-
           </div>
 
           <ul class="space-y-3">
-
             ${tareas.map(tarea => `
               <li class="flex items-center justify-between p-3 rounded border">
-
-                <span class="${
-                  tarea.completada
-                    ? 'line-through text-gray-400'
-                    : ''
-                }">
+                <span class="${tarea.completada ? 'line-through text-gray-400' : ''}">
                   ${tarea.titulo}
                 </span>
 
                 <div class="flex gap-2">
-
                   <button
                     class="btn-completar bg-green-500 text-white px-2 rounded"
                     data-id="${tarea.id}"
@@ -77,27 +78,21 @@ async function cargarTareas() {
                   >
                     X
                   </button>
-
                 </div>
-
               </li>
             `).join('')}
-
           </ul>
 
         </div>
-
       </div>
     `;
 
     // =====================================
-    // AGREGAR TAREA - POST
+    // AGREGAR TAREA (POST)
     // =====================================
-
     const botonAgregar = document.querySelector('#btnAgregar');
 
     botonAgregar?.addEventListener('click', async () => {
-
       console.log('SE PRESIONÓ EL BOTÓN +');
 
       const input = document.querySelector('#nuevaTarea');
@@ -108,127 +103,67 @@ async function cargarTareas() {
       }
 
       try {
-
-        const respuesta = await axios.post(
-          'http://localhost:3000/api/tarea',
-          {
-            titulo: input.value.trim()
-          }
-        );
+        const respuesta = await axios.post('http://localhost:3000/api/tarea', {
+          titulo: input.value.trim()
+        });
 
         console.log('POST REALIZADO:', respuesta.data);
 
         input.value = '';
-
-        await cargarTareas();
+        await cargarTareas(); // Recarga la lista
 
       } catch (error) {
-
-        console.error(
-          'ERROR AL AGREGAR LA TAREA:',
-          error
-        );
-
+        console.error('ERROR AL AGREGAR LA TAREA:', error);
       }
-
     });
 
     // =====================================
-    // COMPLETAR TAREA - PUT
+    // COMPLETAR TAREA (PUT)
     // =====================================
+    document.querySelectorAll('.btn-completar').forEach(boton => {
+      boton.addEventListener('click', async () => {
+        const id = Number(boton.dataset.id);
+        console.log('SE PRESIONÓ ✓ PARA ID:', id);
 
-    document
-      .querySelectorAll('.btn-completar')
-      .forEach(boton => {
+        try {
+          const respuesta = await axios.put(`http://localhost:3000/api/tarea/${id}`, {
+            completada: true
+          });
 
-        boton.addEventListener('click', async () => {
+          console.log('PUT REALIZADO:', respuesta.data);
+          await cargarTareas();
 
-          const id = Number(boton.dataset.id);
-
-          console.log('SE PRESIONÓ ✓ PARA ID:', id);
-
-          try {
-
-            const respuesta = await axios.put(
-              `http://localhost:3000/api/tarea/${id}`,
-              {
-                completada: true
-              }
-            );
-
-            console.log(
-              'PUT REALIZADO:',
-              respuesta.data
-            );
-
-            await cargarTareas();
-
-          } catch (error) {
-
-            console.error(
-              'ERROR AL COMPLETAR LA TAREA:',
-              error
-            );
-
-          }
-
-        });
-
+        } catch (error) {
+          console.error('ERROR AL COMPLETAR LA TAREA:', error);
+        }
       });
+    });
 
     // =====================================
-    // ELIMINAR TAREA - DELETE
+    // ELIMINAR TAREA (DELETE)
     // =====================================
+    document.querySelectorAll('.btn-eliminar').forEach(boton => {
+      boton.addEventListener('click', async () => {
+        const id = Number(boton.dataset.id);
+        console.log('SE PRESIONÓ X PARA ID:', id);
 
-    document
-      .querySelectorAll('.btn-eliminar')
-      .forEach(boton => {
+        try {
+          const respuesta = await axios.delete(`http://localhost:3000/api/tarea/${id}`);
 
-        boton.addEventListener('click', async () => {
+          console.log('DELETE REALIZADO:', respuesta.data);
+          await cargarTareas();
 
-          const id = Number(boton.dataset.id);
-
-          console.log(
-            'SE PRESIONÓ X PARA ID:',
-            id
-          );
-
-          try {
-
-            const respuesta = await axios.delete(
-              `http://localhost:3000/api/tarea/${id}`
-            );
-
-            console.log(
-              'DELETE REALIZADO:',
-              respuesta.data
-            );
-
-            await cargarTareas();
-
-          } catch (error) {
-
-            console.error(
-              'ERROR AL ELIMINAR LA TAREA:',
-              error
-            );
-
-          }
-
-        });
-
+        } catch (error) {
+          console.error('ERROR AL ELIMINAR LA TAREA:', error);
+        }
       });
+    });
 
   } catch (error) {
-
-    console.error(
-      'ERROR AL CONECTAR CON EL SERVIDOR:',
-      error
-    );
-
+    console.error('ERROR AL CONECTAR CON EL SERVIDOR:', error);
   }
 }
 
+// Inicia la aplicación
 console.log('MAIN.JS DEL CLIENTE CARGADO');
-
 cargarTareas();
